@@ -1,0 +1,319 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidStudioType(t) {
+      return t in [
+        'music_video',
+        'cartoon_3d',
+        'short_drama',
+        'reference_analyzer',
+        'personal_face',
+        'educational'
+      ];
+    }
+
+    function isValidTargetTool(tool) {
+      return tool in ['PAVO AI', 'Google Flow', 'GenV', 'TAAFT AI'];
+    }
+
+    function isValidAspectRatio(ratio) {
+      return ratio in ['16:9', '9:16', '1:1', '4:5', '21:9'];
+    }
+
+    function isValidProjectStatus(status) {
+      return status in ['draft', 'planned', 'archived'];
+    }
+
+    function isValidMediaNamesList(items) {
+      return items is list
+        && items.size() <= 10
+        && (items.size() == 0 || (items[0] is string && items[0].size() <= 160));
+    }
+
+    function isValidTagsList(items) {
+      return items is list
+        && items.size() <= 8
+        && (items.size() == 0 || (items[0] is string && items[0].size() <= 40));
+    }
+
+    // Validation Blueprint: Project
+    function isValidProject(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'studioType', 'targetTool', 'durationSeconds',
+          'aspectRatio', 'status', 'concept', 'lyricsOrScript', 'singerTiming',
+          'characterDescription', 'visualStyle', 'referenceNotes', 'mediaNames',
+          'masterPromptEn', 'bengaliExplanation', 'sceneCount', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'studioType', 'targetTool', 'durationSeconds',
+          'aspectRatio', 'status', 'concept', 'lyricsOrScript', 'singerTiming',
+          'characterDescription', 'visualStyle', 'referenceNotes', 'mediaNames',
+          'masterPromptEn', 'bengaliExplanation', 'sceneCount', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 120
+        && data.studioType is string && isValidStudioType(data.studioType)
+        && data.targetTool is string && isValidTargetTool(data.targetTool)
+        && data.durationSeconds is int && data.durationSeconds >= 5 && data.durationSeconds <= 600
+        && data.aspectRatio is string && isValidAspectRatio(data.aspectRatio)
+        && data.status is string && isValidProjectStatus(data.status)
+        && data.concept is string && data.concept.size() <= 4000
+        && data.lyricsOrScript is string && data.lyricsOrScript.size() <= 10000
+        && data.singerTiming is string && data.singerTiming.size() <= 3000
+        && data.characterDescription is string && data.characterDescription.size() <= 4000
+        && data.visualStyle is string && data.visualStyle.size() <= 1000
+        && data.referenceNotes is string && data.referenceNotes.size() <= 3000
+        && isValidMediaNamesList(data.mediaNames)
+        && data.masterPromptEn is string && data.masterPromptEn.size() <= 8000
+        && data.bengaliExplanation is string && data.bengaliExplanation.size() <= 8000
+        && data.sceneCount is int && data.sceneCount >= 0 && data.sceneCount <= 40
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: Scene
+    function isValidScene(data, pathProjectId) {
+      return data.keys().hasAll([
+          'ownerId', 'projectId', 'sceneNumber', 'titleBn', 'timecode',
+          'durationSec', 'cameraAngle', 'lightingMood', 'dialogueOrLyric',
+          'promptEn', 'explanationBn', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'projectId', 'sceneNumber', 'titleBn', 'timecode',
+          'durationSec', 'cameraAngle', 'lightingMood', 'dialogueOrLyric',
+          'promptEn', 'explanationBn', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.projectId is string && isValidId(data.projectId) && data.projectId == pathProjectId
+        && data.sceneNumber is int && data.sceneNumber >= 1 && data.sceneNumber <= 40
+        && data.titleBn is string && data.titleBn.size() <= 160
+        && data.timecode is string && data.timecode.size() <= 40
+        && data.durationSec is int && data.durationSec >= 1 && data.durationSec <= 120
+        && data.cameraAngle is string && data.cameraAngle.size() <= 240
+        && data.lightingMood is string && data.lightingMood.size() <= 240
+        && data.dialogueOrLyric is string && data.dialogueOrLyric.size() <= 1200
+        && data.promptEn is string && data.promptEn.size() <= 3500
+        && data.explanationBn is string && data.explanationBn.size() <= 3500
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: PromptTemplate
+    function isValidPromptTemplate(data) {
+      return data.keys().hasAll([
+          'ownerId', 'title', 'studioType', 'targetTool', 'aspectRatio',
+          'promptEn', 'explanationBn', 'tags', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'title', 'studioType', 'targetTool', 'aspectRatio',
+          'promptEn', 'explanationBn', 'tags', 'createdAt', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.studioType is string && isValidStudioType(data.studioType)
+        && data.targetTool is string && isValidTargetTool(data.targetTool)
+        && data.aspectRatio is string && isValidAspectRatio(data.aspectRatio)
+        && data.promptEn is string && data.promptEn.size() >= 1 && data.promptEn.size() <= 5000
+        && data.explanationBn is string && data.explanationBn.size() <= 3500
+        && isValidTagsList(data.tags)
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // Validation Blueprint: UserSettings
+    function isValidUserSettings(data, pathUserId) {
+      return data.keys().hasAll([
+          'ownerId', 'studioName', 'defaultTool', 'defaultAspectRatio',
+          'defaultDurationSeconds', 'logoDataUrl', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'studioName', 'defaultTool', 'defaultAspectRatio',
+          'defaultDurationSeconds', 'logoDataUrl', 'updatedAt'
+        ])
+        && data.ownerId is string && isValidId(data.ownerId) && data.ownerId == request.auth.uid && data.ownerId == pathUserId
+        && data.studioName is string && data.studioName.size() >= 1 && data.studioName.size() <= 120
+        && data.defaultTool is string && isValidTargetTool(data.defaultTool)
+        && data.defaultAspectRatio is string && isValidAspectRatio(data.defaultAspectRatio)
+        && data.defaultDurationSeconds is int && data.defaultDurationSeconds >= 5 && data.defaultDurationSeconds <= 600
+        && data.logoDataUrl is string && data.logoDataUrl.size() <= 180000
+        && data.updatedAt is timestamp;
+    }
+
+    function ownsParentProject(projectId) {
+      return exists(/databases/$(database)/documents/projects/$(projectId))
+        && get(/databases/$(database)/documents/projects/$(projectId)).data.ownerId == request.auth.uid;
+    }
+
+    // /projects/{projectId}
+    match /projects/{projectId} {
+      allow get: if isVerifiedUser()
+        && isValidId(projectId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(projectId)
+        && isValidProject(incoming())
+        && existing().ownerId == request.auth.uid
+        && existing().status != 'archived'
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update project details or generated prompts
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'targetTool', 'durationSeconds', 'aspectRatio', 'status',
+            'concept', 'lyricsOrScript', 'singerTiming', 'characterDescription',
+            'visualStyle', 'referenceNotes', 'mediaNames', 'masterPromptEn',
+            'bengaliExplanation', 'sceneCount', 'updatedAt'
+          ])
+        );
+
+      allow delete: if isVerifiedUser()
+        && isValidId(projectId)
+        && existing().ownerId == request.auth.uid;
+
+      // /projects/{projectId}/scenes/{sceneId} (Master Gate enforced)
+      match /scenes/{sceneId} {
+        allow get: if isVerifiedUser()
+          && isValidId(projectId)
+          && isValidId(sceneId)
+          && existing().ownerId == request.auth.uid
+          && ownsParentProject(projectId);
+
+        allow list: if isVerifiedUser()
+          && existing().ownerId == request.auth.uid
+          && ownsParentProject(projectId);
+
+        allow create: if isVerifiedUser()
+          && isValidId(projectId)
+          && isValidId(sceneId)
+          && isValidScene(incoming(), projectId)
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && ownsParentProject(projectId);
+
+        allow update: if isVerifiedUser()
+          && isValidId(projectId)
+          && isValidId(sceneId)
+          && isValidScene(incoming(), projectId)
+          && existing().ownerId == request.auth.uid
+          && incoming().ownerId == existing().ownerId
+          && incoming().projectId == existing().projectId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly([
+            'sceneNumber', 'titleBn', 'timecode', 'durationSec',
+            'cameraAngle', 'lightingMood', 'dialogueOrLyric',
+            'promptEn', 'explanationBn', 'updatedAt'
+          ])
+          && ownsParentProject(projectId);
+
+        allow delete: if isVerifiedUser()
+          && isValidId(projectId)
+          && isValidId(sceneId)
+          && existing().ownerId == request.auth.uid
+          && ownsParentProject(projectId);
+      }
+    }
+
+    // /promptLibrary/{promptId}
+    match /promptLibrary/{promptId} {
+      allow get: if isVerifiedUser()
+        && isValidId(promptId)
+        && existing().ownerId == request.auth.uid;
+
+      allow list: if isVerifiedUser()
+        && existing().ownerId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(promptId)
+        && isValidPromptTemplate(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(promptId)
+        && isValidPromptTemplate(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'title', 'studioType', 'targetTool', 'aspectRatio',
+          'promptEn', 'explanationBn', 'tags', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(promptId)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    // /userSettings/{userId}
+    match /userSettings/{userId} {
+      allow get: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid;
+
+      allow create: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserSettings(incoming(), userId)
+        && incoming().updatedAt == request.time;
+
+      allow update: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserSettings(incoming(), userId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'studioName', 'defaultTool', 'defaultAspectRatio',
+          'defaultDurationSeconds', 'logoDataUrl', 'updatedAt'
+        ]);
+
+      allow delete: if isVerifiedUser()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}

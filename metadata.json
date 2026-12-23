@@ -1,0 +1,6 @@
+{
+  "name": "AYAT MEDIA BD — AI VIDEO PROMPT STUDIO",
+  "description": "Bengali-first cinematic AI video production planning and prompt studio for PAVO AI, Google Flow, GenV, and TAAFT AI. Plans scenes, characters, and master English prompts with Bengali explanations.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

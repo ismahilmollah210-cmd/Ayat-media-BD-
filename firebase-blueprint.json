@@ -1,0 +1,328 @@
+{
+  "entities": {
+    "Project": {
+      "title": "Project",
+      "description": "An AI video production planning project belonging to a signed-in studio owner.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "studioType": {
+          "type": "string",
+          "enum": [
+            "music_video",
+            "cartoon_3d",
+            "short_drama",
+            "reference_analyzer",
+            "personal_face",
+            "educational"
+          ]
+        },
+        "targetTool": {
+          "type": "string",
+          "enum": ["PAVO AI", "Google Flow", "GenV", "TAAFT AI"]
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Target video duration in seconds (5 to 600)."
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1", "4:5", "21:9"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["draft", "planned", "archived"]
+        },
+        "concept": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "lyricsOrScript": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "singerTiming": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "characterDescription": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "visualStyle": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "referenceNotes": {
+          "type": "string",
+          "maxLength": 3000
+        },
+        "mediaNames": {
+          "type": "array",
+          "description": "Bounded list (max 10) of reference media file labels."
+        },
+        "masterPromptEn": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "bengaliExplanation": {
+          "type": "string",
+          "maxLength": 8000
+        },
+        "sceneCount": {
+          "type": "integer",
+          "description": "Number of planned scenes in subcollection (0 to 40)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "studioType",
+        "targetTool",
+        "durationSeconds",
+        "aspectRatio",
+        "status",
+        "concept",
+        "lyricsOrScript",
+        "singerTiming",
+        "characterDescription",
+        "visualStyle",
+        "referenceNotes",
+        "mediaNames",
+        "masterPromptEn",
+        "bengaliExplanation",
+        "sceneCount",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Scene": {
+      "title": "Scene",
+      "description": "An individual scene prompt inside a video project.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "projectId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sceneNumber": {
+          "type": "integer"
+        },
+        "titleBn": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "timecode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "durationSec": {
+          "type": "integer"
+        },
+        "cameraAngle": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "lightingMood": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "dialogueOrLyric": {
+          "type": "string",
+          "maxLength": 1200
+        },
+        "promptEn": {
+          "type": "string",
+          "maxLength": 3500
+        },
+        "explanationBn": {
+          "type": "string",
+          "maxLength": 3500
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "projectId",
+        "sceneNumber",
+        "titleBn",
+        "timecode",
+        "durationSec",
+        "cameraAngle",
+        "lightingMood",
+        "dialogueOrLyric",
+        "promptEn",
+        "explanationBn",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "PromptTemplate": {
+      "title": "PromptTemplate",
+      "description": "A saved reusable video prompt entry in the user's personal prompt library.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "studioType": {
+          "type": "string",
+          "enum": [
+            "music_video",
+            "cartoon_3d",
+            "short_drama",
+            "reference_analyzer",
+            "personal_face",
+            "educational"
+          ]
+        },
+        "targetTool": {
+          "type": "string",
+          "enum": ["PAVO AI", "Google Flow", "GenV", "TAAFT AI"]
+        },
+        "aspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1", "4:5", "21:9"]
+        },
+        "promptEn": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 5000
+        },
+        "explanationBn": {
+          "type": "string",
+          "maxLength": 3500
+        },
+        "tags": {
+          "type": "array",
+          "description": "Bounded list (max 8) of tag strings."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "studioType",
+        "targetTool",
+        "aspectRatio",
+        "promptEn",
+        "explanationBn",
+        "tags",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserSettings": {
+      "title": "UserSettings",
+      "description": "Private studio preferences and official brand logo data URL for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "studioName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "defaultTool": {
+          "type": "string",
+          "enum": ["PAVO AI", "Google Flow", "GenV", "TAAFT AI"]
+        },
+        "defaultAspectRatio": {
+          "type": "string",
+          "enum": ["16:9", "9:16", "1:1", "4:5", "21:9"]
+        },
+        "defaultDurationSeconds": {
+          "type": "integer"
+        },
+        "logoDataUrl": {
+          "type": "string",
+          "maxLength": 180000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "studioName",
+        "defaultTool",
+        "defaultAspectRatio",
+        "defaultDurationSeconds",
+        "logoDataUrl",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/projects/{projectId}": {
+      "schema": { "$ref": "#/entities/Project" },
+      "description": "Stores user-owned AI video planning projects."
+    },
+    "/projects/{projectId}/scenes/{sceneId}": {
+      "schema": { "$ref": "#/entities/Scene" },
+      "description": "Stores ordered scene-by-scene video prompts under a parent project."
+    },
+    "/promptLibrary/{promptId}": {
+      "schema": { "$ref": "#/entities/PromptTemplate" },
+      "description": "Stores user-owned reusable prompt library templates."
+    },
+    "/userSettings/{userId}": {
+      "schema": { "$ref": "#/entities/UserSettings" },
+      "description": "Stores private studio settings and compressed official studio logo."
+    }
+  }
+}
